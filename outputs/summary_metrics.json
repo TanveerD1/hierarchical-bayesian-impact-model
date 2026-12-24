@@ -1,0 +1,23 @@
+{
+  "total_households": 4000,
+  "n_counties": 25,
+  "small_counties_n_le_40": 8,
+  "hyperparameters": {
+    "grand_mean_effect": 7.0122,
+    "grand_mean_se": 0.5935,
+    "between_county_slope_sd": 1.9169,
+    "within_county_resid_sd": 11.7364,
+    "icc_approx": 0.026
+  },
+  "accuracy_comparison": {
+    "ols_rmse_all": 4.7295,
+    "empirical_bayes_rmse_all": 1.1244,
+    "rmse_reduction_all_pct": 76.23,
+    "ols_rmse_small_counties": 8.1338,
+    "empirical_bayes_rmse_small_counties": 1.0551,
+    "rmse_reduction_small_pct": 87.03,
+    "ols_negative_sign_flips": 2,
+    "eb_negative_sign_flips": 0,
+    "avg_shrinkage_small_counties_pct": 88.9
+  }
+}
