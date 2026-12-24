@@ -66,6 +66,19 @@ flowchart LR
 
 ---
 
+## Data Provenance, Assumptions & Limitations
+
+- **Data Provenance:** All reported metrics, forest plots, and shrinkage tables are generated from a deterministic synthetic multi-site evaluation dataset (`data/generate_synthetic_data.py`, `seed=42`; 4,000 simulated households across 25 imbalanced counties, `N=12` to `N=420`) with known true county-level effects—**not** proprietary NGO, ministry, or household survey records.
+- **Key Statistical Assumptions:**
+  - **Exchangeability of County Effects:** Partial pooling assumes county random intercepts and treatment slopes are exchangeable draws from a shared population distribution prior to seeing outcomes. If structurally distinct regions (e.g., pastoralist arid counties vs. urban peri-metros) are pooled blindly without grouping covariates, shrinkage can pull true outliers toward the wrong grand mean.
+  - **Empirical Bayes vs. Full MCMC:** Using `statsmodels.MixedLM` with Empirical Bayes point estimates of variance components ($\tau^2$) slightly understates hyperparameter uncertainty compared to a fully Bayesian MCMC sampler (e.g., PyMC/Stan), potentially yielding marginally narrower credible intervals in studies with very few clusters.
+  - **Functional Form & Causal Identification:** Linear Gaussian residuals and covariate balance are assumed. Interpreting site-level slopes as *causal* impacts requires valid randomization—or, in observational rollouts, justified parallel-trends / conditional-independence assumptions with no unmeasured time-varying confounders.
+- **Before Production Deployment:**
+  - Audit county-level residual diagnostics, test sensitivity to alternative pooling structures (e.g., region-level covariates or heavy-tailed Student-*t* random effects), and cross-check narrow small-site intervals with a full MCMC run when the number of sites is small.
+  - Obtain M&E lead and domain-specialist sign-off before using shrunk estimates for sub-national budget reallocation, pairing quantitative intervals with qualitative field verification in low-`N` regions.
+
+---
+
 ## Quickstart Commands
 
 ```powershell
