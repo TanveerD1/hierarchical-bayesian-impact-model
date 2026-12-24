@@ -109,6 +109,64 @@
     }
     .viewer-bar a { color: var(--accent); text-decoration: none; font-weight: 600; }
     iframe { width: 100%; height: 680px; border: 0; display: block; background: #fff; }
+    .guide-box {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.28);
+    }
+    .guide-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .guide-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+    .guide-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: rgba(251,191,36,0.12);
+      border: 1px solid rgba(251,191,36,0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .guide-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .guide-item h3 {
+      margin: 0 0 6px;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .guide-item p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     .chip {
       font-size: 0.82rem;
@@ -184,6 +242,27 @@
       <iframe id="chartFrame" src="county_forest_plot.html" title="Hierarchical Bayesian Impact Model interactive chart" loading="lazy"></iframe>
     </section>
 
+    <section class="guide-box" aria-live="polite" aria-label="Plain-English Chart Guide">
+      <div class="guide-head">
+        <span class="guide-title">What This Chart Shows &amp; What To Do</span>
+        <span class="guide-tag" id="guideTabLabel">County Forest Plot</span>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <h3>What It Measures</h3>
+          <p id="guideMeasures"></p>
+        </div>
+        <div class="guide-item">
+          <h3>Good vs. Bad Signal</h3>
+          <p id="guideSignal"></p>
+        </div>
+        <div class="guide-item">
+          <h3>Decision Rule</h3>
+          <p id="guideRule"></p>
+        </div>
+      </div>
+    </section>
+
     <div class="chips">
       <a class="chip" href="county_forest_plot.html" target="_blank" rel="noopener">County Forest Plot ↗</a>
       <a class="chip" href="shrinkage_error_vs_n.html" target="_blank" rel="noopener">Shrinkage Error Vs N ↗</a>
@@ -196,11 +275,40 @@
   </div>
 
   <script>
+    const chartGuides = {
+      'county_forest_plot.html': {
+        measures: 'Shows the estimated program impact (in resilience points) for all 25 counties sorted largest-to-smallest (County_01 n=412 at top, County_25 n=12 at bottom), comparing naive unpooled OLS (red) against Empirical Bayes partial pooling (teal) and true effects (black ×).',
+        signal: 'Bad signal: wide red bars in small bottom counties swing wildly—County_24 (-2.03) and County_25 (-9.58) flip falsely below the dotted 0.0 line. Good signal: tight teal diamonds hug the black × true effects and stay cleanly right of zero (0 sign flips).',
+        rule: 'Never cut funding to a small county (n ≤ 40) just because its red unpooled bar crosses 0. Allocate budgets using the teal partial-pooling estimates and intervals, reserving field audits for sites whose entire teal bar falls meaningfully below the dashed +7.01 grand mean.'
+      },
+      'shrinkage_error_vs_n.html': {
+        measures: 'Plots each county\'s absolute mistake versus the true program effect (vertical axis, points) against how many households were surveyed in that county (horizontal axis, N from 12 to 412).',
+        signal: 'Red dotted squares (unpooled OLS) spike dramatically inside the shaded pink Small Counties (N ≤ 40) zone—topping 16 points of error. The solid teal line (Empirical Bayes) stays calm near ~1 point everywhere, cutting small-county RMSE by 87.0% and overall RMSE by 76.2%.',
+        rule: 'Whenever any program region has fewer than 40 surveyed households (left of the dashed divider), mandate partial pooling as the official reporting method so budgets are steered by real signal instead of sample-size noise.'
+      }
+    };
+
     const tabs = document.querySelectorAll('.tab');
     const frame = document.getElementById('chartFrame');
     const titleEl = document.getElementById('viewerTitle');
     const linkEl = document.getElementById('viewerLink');
     const fullBtn = document.getElementById('openFullBtn');
+    const guideTabLabel = document.getElementById('guideTabLabel');
+    const guideMeasures = document.getElementById('guideMeasures');
+    const guideSignal = document.getElementById('guideSignal');
+    const guideRule = document.getElementById('guideRule');
+
+    function updateGuide(src, label) {
+      const g = chartGuides[src];
+      if (!g) return;
+      guideTabLabel.textContent = label;
+      guideMeasures.textContent = g.measures;
+      guideSignal.textContent = g.signal;
+      guideRule.textContent = g.rule;
+    }
+
+    updateGuide('county_forest_plot.html', 'County Forest Plot');
+
     tabs.forEach(btn => {
       btn.addEventListener('click', () => {
         tabs.forEach(b => b.classList.remove('active'));
@@ -211,6 +319,7 @@
         titleEl.innerHTML = 'Active View: <strong>' + label + '</strong>';
         linkEl.href = src;
         fullBtn.href = src;
+        updateGuide(src, label);
       });
     });
   </script>
